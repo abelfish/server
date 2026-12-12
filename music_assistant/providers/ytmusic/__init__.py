@@ -1094,12 +1094,14 @@ class YoutubeMusicProvider(RecommendationPayloadMixin, MusicProvider):
         def _parse_sections() -> list[RecommendationFolder]:
             # building model objects from the raw payload is CPU-bound; run off the event loop
             folders: list[RecommendationFolder] = []
-            for section in recommendations:
+            for idx, section in enumerate(recommendations):
+                # YouTube Music can return home sections without a title
+                title = section.get("title") or f"Recommended {idx + 1}"
                 folder = RecommendationFolder(
-                    name=section["title"],
-                    item_id=f"{self.instance_id}_{section['title']}",
+                    name=title,
+                    item_id=f"{self.instance_id}_{title}",
                     provider=self.instance_id,
-                    icon=determine_recommendation_icon(section["title"]),
+                    icon=determine_recommendation_icon(title),
                     enabled_by_default=False,
                 )
                 for recommended_item in section.get("contents", []):
